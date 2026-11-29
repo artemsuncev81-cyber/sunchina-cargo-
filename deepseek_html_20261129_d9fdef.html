@@ -500,6 +500,7 @@ textarea.form-input{
   font-size:3rem;
   margin-bottom:1.5rem;
   animation:popIn 0.5s cubic-bezier(0.16, 1, 0.3, 1);
+  color: #0a0d14;
 }
 @keyframes popIn{
   0%{transform:scale(0); opacity:0}
@@ -697,8 +698,8 @@ const PRICE_PER_KG_USD = 5.5;   // Цена за кг в долларах
 const USD_TO_BYN = 3.27;         // Курс доллара к BYN
 const CNY_TO_BYN = 0.55;         // Курс юаня к BYN
 
-// ВАШ CLOUDFLARE WORKER (создайте новый для Sunchina Cargo!)
-const WORKER_URL = 'https://ВАШ-WORKER.workers.dev';
+// ВАШ CLOUDFLARE WORKER
+const WORKER_URL = 'https://sunchina.artemsuncev81.workers.dev';
 
 /* ============================================================
    TELEGRAM
@@ -736,10 +737,10 @@ function hapticError() {
    ============================================================ */
 function getCommission(cny) {
   if (cny <= 0) return 0;
-  if (cny < 70) return 12.5;   // 10-15 BYN (среднее)
+  if (cny < 70) return 12.5;   // 10-15 BYN
   if (cny < 150) return 25;    // 25 BYN
-  if (cny < 500) return 40;    // 30-50 BYN (среднее)
-  return 75;                    // 50-100 BYN (среднее)
+  if (cny < 500) return 40;    // 30-50 BYN
+  return 75;                    // 50-100 BYN
 }
 
 function getCommissionTier(cny) {
@@ -771,7 +772,6 @@ function calculate() {
 
   currentCalc = { weight, cny, goods, delivery, commission, total };
 
-  // Обновляем разбивку
   document.getElementById('goodsValue').textContent = goods.toFixed(2) + ' BYN';
   document.getElementById('deliveryValue').textContent = delivery.toFixed(2) + ' BYN';
   document.getElementById('deliveryCalc').textContent = `${weight} кг × $${PRICE_PER_KG_USD} = $${deliveryUsd.toFixed(2)}`;
@@ -779,7 +779,6 @@ function calculate() {
   document.getElementById('commissionTier').textContent = getCommissionTier(cny);
   document.getElementById('totalValue').textContent = total.toFixed(2);
 
-  // Активация кнопки
   const btn = document.getElementById('orderBtn');
   btn.disabled = (weight <= 0 || cny <= 0);
 }
@@ -888,11 +887,9 @@ document.getElementById('orderForm').addEventListener('submit', async (e) => {
    ============================================================ */
 document.getElementById('successClose').addEventListener('click', () => {
   successScreen.classList.remove('show');
-  // Сброс формы
   document.getElementById('orderForm').reset();
   document.getElementById('submitBtn').disabled = false;
   document.getElementById('submitBtn').textContent = 'Подтвердить заказ';
-  // Сброс калькулятора
   document.getElementById('weightInput').value = '';
   document.getElementById('cnyInput').value = '';
   calculate();
