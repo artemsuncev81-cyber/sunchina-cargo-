@@ -3,606 +3,297 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
-<meta name="theme-color" content="#0a0d14">
-<title>SUNCHINA CARGO · Калькулятор доставки</title>
+<meta name="theme-color" content="#050505">
+<title>SUNCHINA CARGO · Доставка</title>
 <script src="https://telegram.org/js/telegram-web-app.js"></script>
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Unbounded:wght@500;700;900&display=swap" rel="stylesheet">
 <style>
 *{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 :root{
-  --bg:#0a0d14;
-  --surface:#131824;
-  --surface-2:#1a2033;
-  --surface-3:#232a40;
-  --text:#f0e8dd;
-  --muted:#7a8090;
-  --accent:#f0a500;
-  --accent-2:#ffb933;
-  --accent-glow:rgba(240,165,0,0.15);
-  --border:rgba(255,255,255,0.06);
-  --success:#4ade80;
+  --bg:#050505;
+  --surface:rgba(255,255,255,0.04);
+  --surface-border:rgba(255,255,255,0.1);
+  --text:#ffffff;
+  --muted:#888888;
+  --neon:#A8FF35;
+  --cyan:#00F0FF;
   --safe-top:env(safe-area-inset-top,0px);
   --safe-bottom:env(safe-area-inset-bottom,0px);
 }
-[data-theme="light"]{
-  --bg:#f5f2ec;
-  --surface:#ffffff;
-  --surface-2:#faf7f1;
-  --surface-3:#f0ece4;
-  --text:#1a1d24;
-  --muted:#6b7280;
-  --border:rgba(0,0,0,0.06);
-}
-html,body{height:100%;overflow:hidden}
+html,body{height:100%;overflow:hidden;background:var(--bg)}
 body{
-  background:var(--bg); color:var(--text);
-  font-family:'Inter',-apple-system,sans-serif;
-  font-size:15px; line-height:1.5;
+  color:var(--text);
+  font-family:'Inter',sans-serif;
   -webkit-font-smoothing:antialiased;
-  user-select:none; -webkit-user-select:none;
-  transition:background 0.3s, color 0.3s;
+  user-select:none;
 }
+/* Фоновые неоновые пятна */
+body::before{
+  content:'';position:fixed;top:-20%;left:-20%;width:70vw;height:70vw;
+  background:radial-gradient(circle, rgba(168,255,53,0.15) 0%, transparent 60%);
+  filter:blur(60px);pointer-events:none;z-index:0;
+}
+body::after{
+  content:'';position:fixed;bottom:-20%;right:-20%;width:60vw;height:60vw;
+  background:radial-gradient(circle, rgba(0,240,255,0.1) 0%, transparent 60%);
+  filter:blur(60px);pointer-events:none;z-index:0;
+}
+
 .app{
-  height:100vh; height:100dvh;
-  display:flex; flex-direction:column;
-  max-width:520px; margin:0 auto;
-  position:relative;
+  height:100vh;height:100dvh;
+  display:flex;flex-direction:column;
+  max-width:520px;margin:0 auto;
+  position:relative;z-index:1;
 }
 
-/* ===== HEADER ===== */
+/* HEADER */
 .header{
-  padding:calc(1.2rem + var(--safe-top)) 1.25rem 1.2rem;
-  flex-shrink:0;
-  position:relative;
-  overflow:hidden;
+  padding:calc(1.2rem + var(--safe-top)) 1.25rem 1rem;
+  display:flex;align-items:center;gap:0.8rem;
 }
-.header::before{
-  content:'';
-  position:absolute;
-  top:-100px; right:-100px;
-  width:300px; height:300px;
-  background:radial-gradient(circle, var(--accent-glow) 0%, transparent 70%);
-  pointer-events:none;
+.brand-logo{
+  width:42px;height:42px;border-radius:12px;
+  background:linear-gradient(135deg, var(--neon), var(--cyan));
+  display:flex;align-items:center;justify-content:center;
+  font-family:'Unbounded',sans-serif;font-weight:900;font-size:1.2rem;color:#000;
+  box-shadow:0 0 20px rgba(168,255,53,0.3);
 }
-.header__brand{
-  display:flex; align-items:center; gap:0.75rem;
-  position:relative; z-index:1;
+.brand-title{
+  font-family:'Unbounded',sans-serif;
+  font-size:1.1rem;font-weight:700;letter-spacing:-0.5px;
 }
-.brand-mark{
-  width:44px; height:44px;
-  border-radius:12px;
-  background:linear-gradient(135deg, var(--accent) 0%, var(--accent-2) 100%);
-  color:#0a0d14;
-  display:flex; align-items:center; justify-content:center;
-  font-family:'Space Grotesk',sans-serif;
-  font-weight:700; font-size:1.2rem;
-  letter-spacing:-0.03em;
-  box-shadow:0 4px 20px rgba(240,165,0,0.3);
-}
-.brand-info{flex:1}
-.brand-name{
-  font-family:'Space Grotesk',sans-serif;
-  font-size:1.15rem; font-weight:700;
-  letter-spacing:-0.01em;
-  line-height:1.1;
-}
-.brand-name span{color:var(--accent)}
-.brand-tag{
-  font-size:0.72rem;
-  color:var(--muted);
-  font-weight:500;
-  margin-top:3px;
-  letter-spacing:0.02em;
-}
+.brand-title span{color:var(--neon)}
+.brand-sub{font-size:0.7rem;color:var(--muted);font-weight:500;margin-top:2px}
 
-/* ===== CONTENT ===== */
+/* CONTENT */
 .content{
-  flex:1; overflow-y:auto;
+  flex:1;overflow-y:auto;
   padding:0 1.25rem calc(1.25rem + var(--safe-bottom));
-  -webkit-overflow-scrolling:touch;
 }
 .content::-webkit-scrollbar{width:0}
 
-/* ===== SECTION ===== */
-.section{
+/* GLASS CARD */
+.glass-card{
   background:var(--surface);
-  border-radius:20px;
-  padding:1.5rem;
+  backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px);
+  border:1px solid var(--surface-border);
+  border-radius:24px;
+  padding:1.25rem;
   margin-bottom:1rem;
-  border:1px solid var(--border);
-  transition:background 0.3s;
-}
-.section-title{
-  font-family:'Space Grotesk',sans-serif;
-  font-size:0.75rem;
-  font-weight:700;
-  text-transform:uppercase;
-  letter-spacing:0.1em;
-  color:var(--muted);
-  margin-bottom:1.25rem;
-  display:flex; align-items:center; gap:0.5rem;
-}
-.section-title::before{
-  content:''; width:6px; height:6px;
-  border-radius:50%; background:var(--accent);
-}
-
-/* ===== INPUTS ===== */
-.field{margin-bottom:1rem}
-.field:last-child{margin-bottom:0}
-.field-label{
-  display:block;
-  font-size:0.82rem;
-  font-weight:600;
-  color:var(--text);
-  margin-bottom:0.5rem;
-  opacity:0.85;
-}
-.field-input-wrap{
   position:relative;
-  background:var(--surface-2);
-  border:1.5px solid var(--border);
-  border-radius:14px;
-  display:flex; align-items:center;
-  transition:border-color 0.2s, background 0.2s;
-  overflow:hidden;
-}
-.field-input-wrap:focus-within{
-  border-color:var(--accent);
-  background:var(--surface-3);
-}
-.field-input{
-  flex:1;
-  background:transparent;
-  border:none; outline:none;
-  padding:1rem;
-  font-family:'Space Grotesk',sans-serif;
-  font-size:1.4rem;
-  font-weight:600;
-  color:var(--text);
-  min-width:0;
-  width:100%;
-}
-.field-input::placeholder{
-  color:var(--muted);
-  opacity:0.5;
-  font-weight:500;
-}
-.field-unit{
-  padding:0 1rem;
-  font-family:'Space Grotesk',sans-serif;
-  font-size:1rem;
-  font-weight:700;
-  color:var(--accent);
-  border-left:1.5px solid var(--border);
-  height:100%;
-  display:flex; align-items:center;
-  background:var(--surface-3);
-  min-height:56px;
 }
 
-/* ===== BREAKDOWN ===== */
-.breakdown{
-  background:var(--surface);
-  border-radius:20px;
-  padding:1.5rem;
-  margin-bottom:1rem;
-  border:1px solid var(--border);
+/* QUICK SELECT */
+.quick-title{
+  font-size:0.7rem;font-weight:700;color:var(--muted);
+  text-transform:uppercase;letter-spacing:1px;margin-bottom:0.6rem;
 }
-.row{
-  display:flex;
-  justify-content:space-between;
-  align-items:baseline;
-  padding:0.7rem 0;
-  font-size:0.92rem;
-  gap:1rem;
+.chips{display:flex;gap:0.5rem;flex-wrap:wrap;margin-bottom:1.25rem}
+.chip{
+  background:rgba(255,255,255,0.05);
+  border:1px solid var(--surface-border);
+  color:var(--text);padding:0.5rem 0.9rem;border-radius:100px;
+  font-family:'Inter',sans-serif;font-size:0.85rem;font-weight:600;
+  cursor:pointer;transition:all 0.2s;
 }
-.row:not(:last-child){
-  border-bottom:1px dashed var(--border);
-}
-.row-label{
-  color:var(--muted);
-  font-weight:500;
-}
-.row-label small{
-  display:block;
-  font-size:0.72rem;
-  opacity:0.6;
-  margin-top:2px;
-}
-.row-value{
-  font-family:'Space Grotesk',sans-serif;
-  font-weight:700;
-  color:var(--text);
-  text-align:right;
-  white-space:nowrap;
-}
-.row.total{
-  padding-top:1rem;
-  border-top:2px solid var(--border);
-  border-bottom:none;
-  margin-top:0.5rem;
-}
-.row.total .row-label{
-  color:var(--text);
-  font-weight:700;
-  font-size:1rem;
-  text-transform:uppercase;
-  letter-spacing:0.05em;
-}
-.row.total .row-value{
-  font-size:1.8rem;
-  color:var(--accent);
-  letter-spacing:-0.02em;
-}
-.row.total .row-value small{
-  font-size:0.6em;
-  color:var(--muted);
-  font-weight:500;
-  margin-left:3px;
+.chip:active{transform:scale(0.95)}
+.chip.active{
+  background:var(--neon);color:#000;border-color:var(--neon);
+  box-shadow:0 0 15px rgba(168,255,53,0.4);
 }
 
-/* ===== INFO BANNER ===== */
+/* INPUTS */
+.input-group{position:relative;margin-bottom:1rem}
+.input-label{
+  font-size:0.75rem;font-weight:600;color:var(--muted);
+  margin-bottom:0.4rem;display:block;text-transform:uppercase;letter-spacing:0.5px;
+}
+.input-wrap{
+  display:flex;align-items:center;
+  background:rgba(0,0,0,0.5);
+  border:1.5px solid var(--surface-border);
+  border-radius:16px;padding:0 1rem;
+  transition:border-color 0.3s;
+}
+.input-wrap:focus-within{border-color:var(--neon)}
+.input-field{
+  flex:1;background:transparent;border:none;outline:none;
+  padding:1rem 0;color:var(--text);
+  font-family:'Unbounded',sans-serif;font-size:1.5rem;font-weight:700;
+}
+.input-field::placeholder{color:rgba(255,255,255,0.2)}
+.input-unit{
+  font-family:'Unbounded',sans-serif;font-weight:700;
+  color:var(--neon);font-size:0.9rem;
+}
+
+/* BREAKDOWN */
+.row{display:flex;justify-content:space-between;padding:0.6rem 0;font-size:0.9rem}
+.row:not(:last-child){border-bottom:1px dashed rgba(255,255,255,0.1)}
+.row-label{color:var(--muted)}
+.row-label small{display:block;font-size:0.7rem;opacity:0.6;margin-top:2px}
+.row-value{font-family:'Unbounded',sans-serif;font-weight:700;color:var(--text)}
+.total-row{
+  margin-top:0.5rem;padding-top:1rem;
+  border-top:2px solid var(--surface-border);
+  display:flex;justify-content:space-between;align-items:center;
+}
+.total-label{font-family:'Unbounded',sans-serif;font-size:1rem;font-weight:700}
+.total-price{
+  font-family:'Unbounded',sans-serif;font-size:2rem;font-weight:900;
+  color:var(--neon);line-height:1;
+  text-shadow:0 0 20px rgba(168,255,53,0.3);
+}
+.total-price small{font-size:0.5em;color:var(--muted);font-weight:500}
+
+/* INFO */
 .info-banner{
-  display:flex;
-  align-items:center;
-  gap:0.85rem;
-  background:linear-gradient(135deg, rgba(240,165,0,0.08), rgba(255,185,51,0.05));
-  border:1px solid rgba(240,165,0,0.2);
-  border-radius:16px;
-  padding:1rem 1.25rem;
-  margin-bottom:1rem;
-  font-size:0.85rem;
-  color:var(--text);
-  line-height:1.5;
+  display:flex;align-items:center;gap:0.75rem;
+  background:rgba(0,240,255,0.05);
+  border:1px solid rgba(0,240,255,0.2);
+  border-radius:16px;padding:1rem;margin-bottom:1rem;
+  font-size:0.85rem;color:var(--text);
 }
-.info-banner__icon{
-  font-size:1.6rem;
-  flex-shrink:0;
-}
-.info-banner strong{color:var(--accent); font-weight:700}
+.info-banner svg{width:24px;height:24px;fill:var(--cyan);flex-shrink:0}
 
-/* ===== RATES NOTE ===== */
-.rates{
-  font-size:0.72rem;
-  color:var(--muted);
-  text-align:center;
-  margin-bottom:1rem;
-  line-height:1.6;
+/* CTA */
+.btn-main{
+  width:100%;padding:1.2rem;border:none;border-radius:16px;
+  background:var(--neon);color:#000;
+  font-family:'Unbounded',sans-serif;font-size:1.05rem;font-weight:800;
+  cursor:pointer;transition:all 0.2s;
+  box-shadow:0 0 25px rgba(168,255,53,0.4);
+  display:flex;justify-content:center;align-items:center;gap:0.5rem;
 }
-.rates b{color:var(--text); font-weight:600}
+.btn-main:disabled{opacity:0.5;box-shadow:none;cursor:not-allowed}
+.btn-main:active:not(:disabled){transform:scale(0.98)}
 
-/* ===== CTA ===== */
-.cta{
-  width:100%;
-  padding:1.2rem;
-  background:linear-gradient(135deg, var(--accent) 0%, var(--accent-2) 100%);
-  color:#0a0d14;
-  border:none;
-  border-radius:18px;
-  font-family:'Space Grotesk',sans-serif;
-  font-weight:700;
-  font-size:1.05rem;
-  letter-spacing:-0.01em;
-  display:flex;
-  align-items:center;
-  justify-content:center;
-  gap:0.6rem;
-  cursor:pointer;
-  transition:transform 0.15s, box-shadow 0.2s, opacity 0.2s;
-  box-shadow:0 8px 24px rgba(240,165,0,0.3);
-  margin-bottom:1.5rem;
-}
-.cta:active{transform:scale(0.98)}
-.cta:disabled{
-  opacity:0.4;
-  cursor:not-allowed;
-  box-shadow:none;
-}
-.cta-arrow{
-  font-size:1.1rem;
-  transition:transform 0.2s;
-}
-.cta:hover:not(:disabled) .cta-arrow{
-  transform:translateX(4px);
-}
-
-/* ===== MODAL ===== */
+/* MODAL */
 .modal-overlay{
-  position:fixed;
-  inset:0;
-  background:rgba(0,0,0,0.7);
-  backdrop-filter:blur(8px);
-  -webkit-backdrop-filter:blur(8px);
-  z-index:1000;
-  display:flex;
-  align-items:flex-end;
-  justify-content:center;
-  opacity:0;
-  pointer-events:none;
-  transition:opacity 0.3s;
-  padding:1rem;
-  padding-bottom:calc(1rem + var(--safe-bottom));
+  position:fixed;inset:0;background:rgba(0,0,0,0.8);
+  backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);
+  z-index:1000;display:flex;align-items:flex-end;
+  opacity:0;pointer-events:none;transition:opacity 0.3s;
+  padding:1rem;padding-bottom:calc(1rem + var(--safe-bottom));
 }
-.modal-overlay.open{
-  opacity:1;
-  pointer-events:auto;
-}
+.modal-overlay.open{opacity:1;pointer-events:auto}
 .modal{
-  background:var(--surface);
-  border-radius:24px 24px 20px 20px;
-  padding:1.5rem;
-  width:100%;
-  max-width:500px;
-  transform:translateY(100%);
-  transition:transform 0.35s cubic-bezier(0.16, 1, 0.3, 1);
-  max-height:90vh;
-  overflow-y:auto;
-  border:1px solid var(--border);
+  background:#0a0a0a;border:1px solid var(--surface-border);
+  border-radius:24px;padding:1.5rem;width:100%;max-width:500px;
+  transform:translateY(100%);transition:transform 0.4s cubic-bezier(0.16,1,0.3,1);
+  max-height:90vh;overflow-y:auto;
 }
-.modal-overlay.open .modal{
-  transform:translateY(0);
+.modal-overlay.open .modal{transform:translateY(0)}
+.modal-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:1.25rem}
+.modal-title{font-family:'Unbounded',sans-serif;font-size:1.2rem;font-weight:700}
+.btn-close{
+  background:var(--surface);border:1px solid var(--surface-border);
+  color:var(--text);width:32px;height:32px;border-radius:50%;
+  cursor:pointer;display:flex;align-items:center;justify-content:center;
 }
-.modal-head{
-  display:flex;
-  justify-content:space-between;
-  align-items:center;
-  margin-bottom:1.25rem;
-  padding-bottom:1rem;
-  border-bottom:1px solid var(--border);
+.summary-box{
+  background:rgba(255,255,255,0.03);border-radius:16px;padding:1rem;margin-bottom:1.25rem;
 }
-.modal-title{
-  font-family:'Space Grotesk',sans-serif;
-  font-size:1.3rem;
-  font-weight:700;
-}
-.modal-close{
-  width:36px; height:36px;
-  border-radius:50%;
-  background:var(--surface-2);
-  border:none;
-  color:var(--text);
-  font-size:1.2rem;
-  cursor:pointer;
-  display:flex;
-  align-items:center;
-  justify-content:center;
-  transition:background 0.2s;
-}
-.modal-close:active{background:var(--surface-3)}
+.summary-row{display:flex;justify-content:space-between;font-size:0.85rem;margin-bottom:0.5rem;color:var(--muted)}
+.summary-row span:last-child{color:var(--text);font-weight:600;font-family:'Unbounded',sans-serif}
+.summary-total{border-top:1px solid var(--surface-border);padding-top:0.75rem;margin-top:0.5rem;display:flex;justify-content:space-between;align-items:center}
+.summary-total span:first-child{font-weight:700}
+.summary-total span:last-child{color:var(--neon);font-family:'Unbounded',sans-serif;font-size:1.3rem;font-weight:800}
 
-.modal-summary{
-  background:var(--surface-2);
-  border-radius:14px;
-  padding:1rem;
-  margin-bottom:1.25rem;
-  border:1px dashed var(--border);
-}
-.modal-summary-row{
-  display:flex;
-  justify-content:space-between;
-  font-size:0.82rem;
-  padding:0.3rem 0;
-  color:var(--muted);
-}
-.modal-summary-row span:last-child{
-  color:var(--text);
-  font-weight:600;
-}
-.modal-summary-total{
-  display:flex;
-  justify-content:space-between;
-  align-items:baseline;
-  padding-top:0.75rem;
-  margin-top:0.5rem;
-  border-top:1px solid var(--border);
-  font-family:'Space Grotesk',sans-serif;
-}
-.modal-summary-total span:first-child{
-  font-size:0.82rem;
-  font-weight:600;
-  text-transform:uppercase;
-  letter-spacing:0.05em;
-}
-.modal-summary-total span:last-child{
-  font-size:1.4rem;
-  font-weight:700;
-  color:var(--accent);
-}
-
-.form-field{
-  margin-bottom:1rem;
-}
-.form-label{
-  display:block;
-  font-size:0.82rem;
-  font-weight:600;
-  margin-bottom:0.4rem;
-  opacity:0.85;
-}
+.form-group{margin-bottom:1rem}
+.form-group label{display:block;font-size:0.8rem;color:var(--muted);margin-bottom:0.4rem}
 .form-input{
-  width:100%;
-  background:var(--surface-2);
-  border:1.5px solid var(--border);
-  border-radius:12px;
-  padding:0.85rem 1rem;
-  font-family:'Inter',sans-serif;
-  font-size:0.95rem;
-  color:var(--text);
-  outline:none;
-  transition:border-color 0.2s, background 0.2s;
+  width:100%;background:rgba(255,255,255,0.05);
+  border:1px solid var(--surface-border);border-radius:12px;
+  padding:0.9rem;color:var(--text);font-family:'Inter',sans-serif;outline:none;
 }
-.form-input:focus{
-  border-color:var(--accent);
-  background:var(--surface-3);
+.form-input:focus{border-color:var(--neon)}
+.btn-submit{
+  width:100%;padding:1rem;background:var(--neon);color:#000;
+  border:none;border-radius:12px;font-family:'Unbounded',sans-serif;
+  font-weight:700;font-size:1rem;cursor:pointer;margin-top:0.5rem;
 }
-.form-input::placeholder{color:var(--muted); opacity:0.6}
-textarea.form-input{
-  resize:none;
-  min-height:70px;
-  font-family:'Inter',sans-serif;
-}
-.modal-submit{
-  width:100%;
-  padding:1rem;
-  margin-top:0.5rem;
-  background:linear-gradient(135deg, var(--accent), var(--accent-2));
-  color:#0a0d14;
-  border:none;
-  border-radius:14px;
-  font-family:'Space Grotesk',sans-serif;
-  font-weight:700;
-  font-size:1rem;
-  cursor:pointer;
-  transition:transform 0.15s, opacity 0.2s;
-}
-.modal-submit:active{transform:scale(0.98)}
-.modal-submit:disabled{opacity:0.4; cursor:not-allowed}
 
-/* ===== LOADER ===== */
-.spinner{
-  width:16px; height:16px;
-  border:2px solid rgba(0,0,0,0.2);
-  border-top-color:#0a0d14;
-  border-radius:50%;
-  animation:spin 0.7s linear infinite;
-  display:inline-block;
+/* SUCCESS */
+.success{
+  position:fixed;inset:0;background:var(--bg);z-index:2000;
+  display:flex;flex-direction:column;align-items:center;justify-content:center;
+  padding:2rem;text-align:center;opacity:0;pointer-events:none;transition:opacity 0.3s;
 }
-@keyframes spin{to{transform:rotate(360deg)}}
-
-/* ===== SUCCESS ===== */
-.success-screen{
-  position:fixed;
-  inset:0;
-  background:var(--bg);
-  z-index:2000;
-  display:flex;
-  flex-direction:column;
-  align-items:center;
-  justify-content:center;
-  padding:2rem;
-  text-align:center;
-  opacity:0;
-  pointer-events:none;
-  transition:opacity 0.3s;
-}
-.success-screen.show{
-  opacity:1;
-  pointer-events:auto;
-}
+.success.show{opacity:1;pointer-events:auto}
 .success-icon{
-  width:100px; height:100px;
-  border-radius:50%;
-  background:linear-gradient(135deg, var(--accent), var(--accent-2));
-  display:flex;
-  align-items:center;
-  justify-content:center;
-  font-size:3rem;
-  margin-bottom:1.5rem;
-  animation:popIn 0.5s cubic-bezier(0.16, 1, 0.3, 1);
-  color: #0a0d14;
+  width:80px;height:80px;border-radius:50%;
+  background:var(--neon);color:#000;font-size:2.5rem;
+  display:flex;align-items:center;justify-content:center;
+  margin-bottom:1.5rem;box-shadow:0 0 30px rgba(168,255,53,0.4);
 }
-@keyframes popIn{
-  0%{transform:scale(0); opacity:0}
-  50%{transform:scale(1.1)}
-  100%{transform:scale(1); opacity:1}
-}
-.success-title{
-  font-family:'Space Grotesk',sans-serif;
-  font-size:1.8rem;
-  font-weight:700;
-  margin-bottom:0.75rem;
-}
-.success-text{
-  color:var(--muted);
-  font-size:0.95rem;
-  max-width:300px;
-  line-height:1.6;
-  margin-bottom:2rem;
-}
-.success-btn{
-  padding:0.9rem 2rem;
-  background:var(--surface);
-  border:1px solid var(--border);
-  color:var(--text);
-  border-radius:12px;
-  font-family:'Inter',sans-serif;
-  font-weight:600;
-  font-size:0.9rem;
-  cursor:pointer;
-}
+.success h2{font-family:'Unbounded',sans-serif;font-size:1.5rem;margin-bottom:0.5rem}
+.success p{color:var(--muted);font-size:0.9rem;margin-bottom:2rem;max-width:300px}
+.btn-back{background:transparent;border:1px solid var(--surface-border);color:var(--text);padding:0.8rem 1.5rem;border-radius:100px;font-weight:600;cursor:pointer}
 </style>
 </head>
 <body>
 
 <div class="app">
-  <!-- HEADER -->
   <header class="header">
-    <div class="header__brand">
-      <div class="brand-mark">S</div>
-      <div class="brand-info">
-        <div class="brand-name">SUN<span>CHINA</span> CARGO</div>
-        <div class="brand-tag">Доставка из Китая в Минск</div>
-      </div>
+    <div class="brand-logo">S</div>
+    <div>
+      <div class="brand-title">SUN<span>CHINA</span></div>
+      <div class="brand-sub">Доставка из Китая</div>
     </div>
   </header>
 
-  <!-- CONTENT -->
   <main class="content">
     
-    <!-- INPUTS -->
-    <div class="section">
-      <div class="section-title">Параметры заказа</div>
-      
-      <div class="field">
-        <label class="field-label">Вес груза</label>
-        <div class="field-input-wrap">
-          <input 
-            type="number" 
-            inputmode="decimal" 
-            class="field-input" 
-            id="weightInput" 
-            placeholder="0"
-            step="0.1"
-            min="0"
-          >
-          <span class="field-unit">кг</span>
+    <!-- CARD 1: INPUTS -->
+    <div class="glass-card">
+      <div class="quick-title">Вес груза (кг)</div>
+      <div class="chips" id="weightChips">
+        <button class="chip" data-w="1">1 кг</button>
+        <button class="chip" data-w="3">3 кг</button>
+        <button class="chip" data-w="5">5 кг</button>
+        <button class="chip" data-w="10">10 кг</button>
+      </div>
+
+      <div class="input-group" style="margin-top:1rem">
+        <div class="input-wrap">
+          <input type="number" class="input-field" id="weightInput" placeholder="0" step="0.1" min="0" inputmode="decimal">
+          <span class="input-unit">КГ</span>
         </div>
       </div>
 
-      <div class="field">
-        <label class="field-label">Стоимость товара</label>
-        <div class="field-input-wrap">
-          <input 
-            type="number" 
-            inputmode="numeric" 
-            class="field-input" 
-            id="cnyInput" 
-            placeholder="0"
-            step="1"
-            min="0"
-          >
-          <span class="field-unit">¥ CNY</span>
+      <div class="quick-title" style="margin-top:1.5rem">Стоимость товара (юани)</div>
+      <div class="chips" id="cnyChips">
+        <button class="chip" data-c="50">¥50</button>
+        <button class="chip" data-c="100">¥100</button>
+        <button class="chip" data-c="300">¥300</button>
+        <button class="chip" data-c="500">¥500</button>
+      </div>
+
+      <div class="input-group" style="margin-top:1rem">
+        <div class="input-wrap">
+          <input type="number" class="input-field" id="cnyInput" placeholder="0" step="1" min="0" inputmode="numeric">
+          <span class="input-unit">¥ CNY</span>
         </div>
       </div>
     </div>
 
-    <!-- INFO BANNER -->
+    <!-- INFO -->
     <div class="info-banner">
-      <span class="info-banner__icon">🚚</span>
+      <svg viewBox="0 0 24 24"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm1 15h-2v-2h2v2zm0-4h-2V7h2v6z"/></svg>
       <div>Срок доставки: <strong>15–30 дней</strong> до Минска</div>
     </div>
 
-    <!-- BREAKDOWN -->
-    <div class="breakdown">
+    <!-- CARD 2: BREAKDOWN -->
+    <div class="glass-card">
       <div class="row">
-        <span class="row-label">Стоимость товара</span>
+        <span class="row-label">Товар</span>
         <span class="row-value" id="goodsValue">0.00 BYN</span>
       </div>
       <div class="row">
         <span class="row-label">
           Доставка
-          <small id="deliveryCalc">0 кг × $5.5</small>
+          <small id="deliveryCalc">0 кг × $4.3</small>
         </span>
         <span class="row-value" id="deliveryValue">0.00 BYN</span>
       </div>
@@ -613,25 +304,19 @@ textarea.form-input{
         </span>
         <span class="row-value" id="commissionValue">0.00 BYN</span>
       </div>
-      <div class="row total">
-        <span class="row-label">Итого</span>
-        <span class="row-value">
-          <span id="totalValue">0</span>
-          <small>BYN</small>
-        </span>
+      
+      <div class="total-row">
+        <span class="total-label">Итого</span>
+        <span class="total-price"><span id="totalValue">0</span><small> BYN</small></span>
       </div>
     </div>
 
-    <!-- RATES -->
-    <div class="rates">
-      Курсы: <b>¥1 = 0.55 BYN</b> · <b>$1 = 3.27 BYN</b><br>
-      Комиссия зависит от суммы заказа в юанях
+    <div class="quick-title" style="text-align:center;opacity:0.5;margin-bottom:1rem">
+      Курсы: ¥1 = 0.49 BYN · $1 = 3.27 BYN
     </div>
 
-    <!-- CTA -->
-    <button class="cta" id="orderBtn" disabled>
-      <span>Оформить заказ</span>
-      <span class="cta-arrow">→</span>
+    <button class="btn-main" id="orderBtn" disabled>
+      Оформить заказ ↗
     </button>
 
   </main>
@@ -641,202 +326,174 @@ textarea.form-input{
 <div class="modal-overlay" id="modalOverlay">
   <div class="modal">
     <div class="modal-head">
-      <div class="modal-title">Оформление заказа</div>
-      <button class="modal-close" id="modalClose">×</button>
+      <div class="modal-title">Ваши данные</div>
+      <button class="btn-close" id="modalClose">×</button>
     </div>
 
-    <div class="modal-summary">
-      <div class="modal-summary-row">
-        <span>Вес груза</span>
-        <span id="summaryWeight">—</span>
+    <div class="summary-box">
+      <div class="summary-row">
+        <span>Вес</span>
+        <span id="sumWeight">0 кг</span>
       </div>
-      <div class="modal-summary-row">
-        <span>Стоимость товара</span>
-        <span id="summaryCny">—</span>
+      <div class="summary-row">
+        <span>Товар</span>
+        <span id="sumCny">¥0</span>
       </div>
-      <div class="modal-summary-total">
-        <span>Итого</span>
-        <span id="summaryTotal">0 BYN</span>
+      <div class="summary-total">
+        <span>К оплате</span>
+        <span id="sumTotal">0 BYN</span>
       </div>
     </div>
 
     <form id="orderForm">
-      <div class="form-field">
-        <label class="form-label">Ваше имя</label>
-        <input type="text" class="form-input" id="nameInput" placeholder="Например, Артём" required>
+      <div class="form-group">
+        <label>Ваше имя</label>
+        <input type="text" class="form-input" id="nameInput" placeholder="Иван" required>
       </div>
-      <div class="form-field">
-        <label class="form-label">Телефон или @username</label>
-        <input type="text" class="form-input" id="contactInput" placeholder="+375 29 123-45-67 или @username" required>
+      <div class="form-group">
+        <label>Телефон или @username</label>
+        <input type="text" class="form-input" id="contactInput" placeholder="+375... или @ivan" required>
       </div>
-      <div class="form-field">
-        <label class="form-label">Комментарий (необязательно)</label>
-        <textarea class="form-input" id="commentInput" placeholder="Ссылка на товар, пожелания..."></textarea>
+      <div class="form-group">
+        <label>Комментарий</label>
+        <input type="text" class="form-input" id="commentInput" placeholder="Ссылка на товар и т.д.">
       </div>
-      <button type="submit" class="modal-submit" id="submitBtn">
-        Подтвердить заказ
-      </button>
+      <button type="submit" class="btn-submit" id="submitBtn">Подтвердить заказ</button>
     </form>
   </div>
 </div>
 
-<!-- SUCCESS SCREEN -->
-<div class="success-screen" id="successScreen">
+<!-- SUCCESS -->
+<div class="success" id="successScreen">
   <div class="success-icon">✓</div>
-  <div class="success-title">Заказ отправлен!</div>
-  <div class="success-text">
-    Мы получили ваш заказ. Менеджер свяжется с вами в течение нескольких минут для подтверждения.
-  </div>
-  <button class="success-btn" id="successClose">Отлично</button>
+  <h2>Заказ принят!</h2>
+  <p>Мы получили ваш расчёт. Менеджер свяжется с вами в ближайшее время.</p>
+  <button class="btn-back" id="successClose">Вернуться</button>
 </div>
 
 <script>
-/* ============================================================
-   КОНСТАНТЫ — меняйте здесь при необходимости
-   ============================================================ */
-const PRICE_PER_KG_USD = 5.5;   // Цена за кг в долларах
-const USD_TO_BYN = 3.27;         // Курс доллара к BYN
-const CNY_TO_BYN = 0.55;         // Курс юаня к BYN
+// ==========================================
+// НОВЫЕ КОНСТАНТЫ (СНИЖЕННЫЕ ЦЕНЫ)
+// ==========================================
+const PRICE_PER_KG_USD = 4.3;   // Было 5.5
+const USD_TO_BYN = 3.27;
+const CNY_TO_BYN = 0.49;        // Было 0.55
 
 // ВАШ CLOUDFLARE WORKER
 const WORKER_URL = 'https://sunchina.artemsuncev81.workers.dev';
 
-/* ============================================================
-   TELEGRAM
-   ============================================================ */
 const tg = window.Telegram?.WebApp;
-if (tg) {
-  tg.ready();
-  tg.expand();
-  tg.disableVerticalSwipes?.();
-  try {
-    tg.setHeaderColor('#0a0d14');
-    tg.setBackgroundColor('#0a0d14');
-  } catch(e) {}
-}
-if (tg?.colorScheme === 'light') {
-  document.documentElement.setAttribute('data-theme', 'light');
-  try {
-    tg.setHeaderColor('#f5f2ec');
-    tg.setBackgroundColor('#f5f2ec');
-  } catch(e) {}
-}
+if (tg) { tg.ready(); tg.expand(); tg.disableVerticalSwipes?.(); tg.setHeaderColor('#050505'); tg.setBackgroundColor('#050505'); }
 
-function haptic(type = 'light') {
-  try { tg?.HapticFeedback?.impactOccurred(type); } catch(e) {}
-}
-function hapticSuccess() {
-  try { tg?.HapticFeedback?.notificationOccurred('success'); } catch(e) {}
-}
-function hapticError() {
-  try { tg?.HapticFeedback?.notificationOccurred('error'); } catch(e) {}
-}
+const haptic = (t='light') => { try { tg?.HapticFeedback?.impactOccurred(t) } catch(e){} };
+const hapticSuccess = () => { try { tg?.HapticFeedback?.notificationOccurred('success') } catch(e){} };
 
-/* ============================================================
-   ЛОГИКА РАСЧЁТА
-   ============================================================ */
+// ==========================================
+// ЛОГИКА КОМИССИИ (СНИЖЕННАЯ)
+// ==========================================
 function getCommission(cny) {
   if (cny <= 0) return 0;
-  if (cny < 70) return 12.5;   // 10-15 BYN
-  if (cny < 150) return 25;    // 25 BYN
-  if (cny < 500) return 40;    // 30-50 BYN
-  return 75;                    // 50-100 BYN
+  if (cny < 70) return 10;    // Было 12.5
+  if (cny < 150) return 20;   // Было 25
+  if (cny < 500) return 30;   // Было 40
+  return 50;                  // Было 75
 }
 
 function getCommissionTier(cny) {
-  if (cny <= 0) return 'по тарифу';
-  if (cny < 70) return '10–15 BYN';
-  if (cny < 150) return '25 BYN';
-  if (cny < 500) return '30–50 BYN';
-  return '50–100 BYN';
+  if (cny <= 0) return '—';
+  if (cny < 70) return '10 BYN';
+  if (cny < 150) return '20 BYN';
+  if (cny < 500) return '30 BYN';
+  return '50 BYN';
 }
 
-let currentCalc = {
-  weight: 0,
-  cny: 0,
-  goods: 0,
-  delivery: 0,
-  commission: 0,
-  total: 0
-};
+let currentCalc = { weight: 0, cny: 0, total: 0 };
 
 function calculate() {
-  const weight = parseFloat(document.getElementById('weightInput').value) || 0;
-  const cny = parseFloat(document.getElementById('cnyInput').value) || 0;
+  const w = parseFloat(document.getElementById('weightInput').value) || 0;
+  const c = parseFloat(document.getElementById('cnyInput').value) || 0;
 
-  const goods = cny * CNY_TO_BYN;
-  const deliveryUsd = weight * PRICE_PER_KG_USD;
+  const goods = c * CNY_TO_BYN;
+  const deliveryUsd = w * PRICE_PER_KG_USD;
   const delivery = deliveryUsd * USD_TO_BYN;
-  const commission = getCommission(cny);
+  const commission = getCommission(c);
   const total = goods + delivery + commission;
 
-  currentCalc = { weight, cny, goods, delivery, commission, total };
+  currentCalc = { weight: w, cny: c, goods, delivery, commission, total };
 
   document.getElementById('goodsValue').textContent = goods.toFixed(2) + ' BYN';
   document.getElementById('deliveryValue').textContent = delivery.toFixed(2) + ' BYN';
-  document.getElementById('deliveryCalc').textContent = `${weight} кг × $${PRICE_PER_KG_USD} = $${deliveryUsd.toFixed(2)}`;
+  document.getElementById('deliveryCalc').textContent = `${w} кг × $${PRICE_PER_KG_USD} = $${deliveryUsd.toFixed(2)}`;
   document.getElementById('commissionValue').textContent = commission.toFixed(2) + ' BYN';
-  document.getElementById('commissionTier').textContent = getCommissionTier(cny);
+  document.getElementById('commissionTier').textContent = getCommissionTier(c);
   document.getElementById('totalValue').textContent = total.toFixed(2);
 
-  const btn = document.getElementById('orderBtn');
-  btn.disabled = (weight <= 0 || cny <= 0);
+  document.getElementById('orderBtn').disabled = (w <= 0 || c <= 0);
 }
 
-/* ============================================================
-   МОДАЛЬНОЕ ОКНО
-   ============================================================ */
-const modalOverlay = document.getElementById('modalOverlay');
-const successScreen = document.getElementById('successScreen');
-
-function openModal() {
-  if (currentCalc.total <= 0) return;
-  haptic('medium');
-
-  document.getElementById('summaryWeight').textContent = currentCalc.weight + ' кг';
-  document.getElementById('summaryCny').textContent = '¥ ' + currentCalc.cny;
-  document.getElementById('summaryTotal').textContent = currentCalc.total.toFixed(2) + ' BYN';
-
-  modalOverlay.classList.add('open');
-}
-
-function closeModal() {
-  modalOverlay.classList.remove('open');
-}
-
-document.getElementById('orderBtn').addEventListener('click', openModal);
-document.getElementById('modalClose').addEventListener('click', closeModal);
-modalOverlay.addEventListener('click', (e) => {
-  if (e.target === modalOverlay) closeModal();
+// ==========================================
+// БЫСТРЫЙ ВЫБОР (ЧИПСЫ)
+// ==========================================
+document.querySelectorAll('#weightChips .chip').forEach(btn => {
+  btn.addEventListener('click', () => {
+    document.querySelectorAll('#weightChips .chip').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+    document.getElementById('weightInput').value = btn.dataset.w;
+    calculate();
+  });
 });
 
-/* ============================================================
-   ОТПРАВКА ЗАКАЗА
-   ============================================================ */
+document.querySelectorAll('#cnyChips .chip').forEach(btn => {
+  btn.addEventListener('click', () => {
+    document.querySelectorAll('#cnyChips .chip').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+    document.getElementById('cnyInput').value = btn.dataset.c;
+    calculate();
+  });
+});
+
+// Ручной ввод сбрасывает активные чипсы
+document.getElementById('weightInput').addEventListener('input', (e) => {
+  document.querySelectorAll('#weightChips .chip').forEach(b => b.classList.remove('active'));
+  calculate();
+});
+document.getElementById('cnyInput').addEventListener('input', (e) => {
+  document.querySelectorAll('#cnyChips .chip').forEach(b => b.classList.remove('active'));
+  calculate();
+});
+
+// ==========================================
+// МОДАЛКА
+// ==========================================
+const overlay = document.getElementById('modalOverlay');
+document.getElementById('orderBtn').addEventListener('click', () => {
+  if (currentCalc.total <= 0) return;
+  haptic('medium');
+  document.getElementById('sumWeight').textContent = currentCalc.weight + ' кг';
+  document.getElementById('sumCny').textContent = '¥' + currentCalc.cny;
+  document.getElementById('sumTotal').textContent = currentCalc.total.toFixed(2) + ' BYN';
+  overlay.classList.add('open');
+});
+
+document.getElementById('modalClose').addEventListener('click', () => overlay.classList.remove('open'));
+overlay.addEventListener('click', (e) => { if(e.target === overlay) overlay.classList.remove('open'); });
+
+// ==========================================
+// ОТПРАВКА ЗАКАЗА
+// ==========================================
 document.getElementById('orderForm').addEventListener('submit', async (e) => {
   e.preventDefault();
-
   const name = document.getElementById('nameInput').value.trim();
   const contact = document.getElementById('contactInput').value.trim();
   const comment = document.getElementById('commentInput').value.trim();
 
-  if (!name || !contact) {
-    hapticError();
-    return;
-  }
-
-  const submitBtn = document.getElementById('submitBtn');
-  submitBtn.disabled = true;
-  submitBtn.innerHTML = '<span class="spinner"></span> Отправка...';
-
-  const tgUser = tg?.initDataUnsafe?.user;
-  const tgUsername = tgUser?.username ? '@' + tgUser.username : 'без username';
+  const btn = document.getElementById('submitBtn');
+  btn.disabled = true;
+  btn.textContent = 'Отправка...';
 
   const orderData = {
-    user: tgUsername,
-    name: name,
-    contact: contact,
-    comment: comment || '—',
+    user: tg?.initDataUnsafe?.user?.username ? '@' + tg.initDataUnsafe.user.username : 'без username',
+    name, contact, comment,
     weight: currentCalc.weight,
     cny: currentCalc.cny,
     goods: currentCalc.goods.toFixed(2),
@@ -844,10 +501,7 @@ document.getElementById('orderForm').addEventListener('submit', async (e) => {
     commission: currentCalc.commission.toFixed(2),
     commissionTier: getCommissionTier(currentCalc.cny),
     total: currentCalc.total.toFixed(2),
-    date: new Date().toLocaleString('ru-RU', {
-      day: '2-digit', month: '2-digit',
-      hour: '2-digit', minute: '2-digit'
-    })
+    date: new Date().toLocaleString('ru-RU', { day:'2-digit', month:'2-digit', hour:'2-digit', minute:'2-digit' })
   };
 
   try {
@@ -856,57 +510,30 @@ document.getElementById('orderForm').addEventListener('submit', async (e) => {
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify(orderData)
     });
-
-    if (!res.ok) throw new Error('Send failed');
+    if (!res.ok) throw new Error();
 
     hapticSuccess();
-    closeModal();
-    successScreen.classList.add('show');
-
+    overlay.classList.remove('open');
+    document.getElementById('successScreen').classList.add('show');
   } catch (err) {
-    console.error(err);
-    hapticError();
-
-    if (tg?.showPopup) {
-      tg.showPopup({
-        title: 'Ошибка',
-        message: 'Не удалось отправить заказ. Попробуйте ещё раз.',
-        buttons: [{ type: 'ok', text: 'ОК' }]
-      });
-    } else {
-      alert('Ошибка отправки. Попробуйте ещё раз.');
-    }
-
-    submitBtn.disabled = false;
-    submitBtn.textContent = 'Подтвердить заказ';
+    tg?.showPopup ? tg.showPopup({ title:'Ошибка', message:'Попробуйте позже', buttons:[{type:'ok', text:'ОК'}] }) : alert('Ошибка');
+    btn.disabled = false;
+    btn.textContent = 'Подтвердить заказ';
   }
 });
 
-/* ============================================================
-   ЗАКРЫТИЕ SUCCESS
-   ============================================================ */
 document.getElementById('successClose').addEventListener('click', () => {
-  successScreen.classList.remove('show');
+  document.getElementById('successScreen').classList.remove('show');
   document.getElementById('orderForm').reset();
   document.getElementById('submitBtn').disabled = false;
   document.getElementById('submitBtn').textContent = 'Подтвердить заказ';
   document.getElementById('weightInput').value = '';
   document.getElementById('cnyInput').value = '';
+  document.querySelectorAll('.chip').forEach(b => b.classList.remove('active'));
   calculate();
 });
 
-/* ============================================================
-   СЛУШАТЕЛИ ВВОДА
-   ============================================================ */
-document.getElementById('weightInput').addEventListener('input', calculate);
-document.getElementById('cnyInput').addEventListener('input', calculate);
-
-/* ============================================================
-   ИНИЦИАЛИЗАЦИЯ
-   ============================================================ */
 calculate();
-
-console.log('%c🚚 SUNCHINA CARGO ready', 'color:#f0a500;font-weight:bold;font-size:14px');
 </script>
 </body>
 </html>
