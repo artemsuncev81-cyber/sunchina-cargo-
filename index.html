@@ -156,6 +156,22 @@ body::after{
 }
 .info-banner svg{width:24px;height:24px;fill:var(--cyan);flex-shrink:0}
 
+/* LINKS */
+.channels-title{font-family:'Unbounded',sans-serif;font-size:0.9rem;font-weight:700;margin:1rem 0 0.5rem 0.2rem}
+.channels-grid{display:grid;grid-template-columns:1fr 1fr;gap:0.75rem;margin-bottom:1.25rem}
+.channel-btn{
+  display:flex;flex-direction:column;gap:0.3rem;
+  background:rgba(255,255,255,0.03);
+  border:1px solid var(--surface-border);
+  border-radius:16px;padding:1rem;text-decoration:none;color:var(--text);
+  transition:background 0.2s, border-color 0.2s;
+}
+.channel-btn:active{background:rgba(255,255,255,0.08)}
+.channel-btn:hover{border-color:var(--neon)}
+.channel-icon{font-size:1.5rem}
+.channel-name{font-family:'Unbounded',sans-serif;font-size:0.85rem;font-weight:700}
+.channel-desc{font-size:0.65rem;color:var(--muted)}
+
 /* CTA */
 .btn-main{
   width:100%;padding:1.2rem;border:none;border-radius:16px;
@@ -230,9 +246,13 @@ body::after{
 .success h2{font-family:'Unbounded',sans-serif;font-size:1.5rem;margin-bottom:0.5rem}
 .success p{color:var(--muted);font-size:0.9rem;margin-bottom:2rem;max-width:300px}
 .btn-back{background:transparent;border:1px solid var(--surface-border);color:var(--text);padding:0.8rem 1.5rem;border-radius:100px;font-weight:600;cursor:pointer}
+
+#confetti-canvas{position:fixed;inset:0;pointer-events:none;z-index:2001;display:none}
 </style>
 </head>
 <body>
+
+<canvas id="confetti-canvas"></canvas>
 
 <div class="app">
   <header class="header">
@@ -311,6 +331,21 @@ body::after{
       </div>
     </div>
 
+    <!-- CHANNELS -->
+    <div class="channels-title">Наши каналы</div>
+    <div class="channels-grid">
+      <a href="https://t.me/myqushop" class="channel-btn" onclick="openChannel(event, 'https://t.me/myqushop')">
+        <span class="channel-icon">🛍️</span>
+        <span class="channel-name">Магазин</span>
+        <span class="channel-desc">@myqushop</span>
+      </a>
+      <a href="https://t.me/otzivsunchina" class="channel-btn" onclick="openChannel(event, 'https://t.me/otzivsunchina')">
+        <span class="channel-icon">⭐</span>
+        <span class="channel-name">Отзывы</span>
+        <span class="channel-desc">@otzivsunchina</span>
+      </a>
+    </div>
+
     <div class="quick-title" style="text-align:center;opacity:0.5;margin-bottom:1rem">
       Курсы: ¥1 = 0.49 BYN · $1 = 3.27 BYN
     </div>
@@ -326,7 +361,7 @@ body::after{
 <div class="modal-overlay" id="modalOverlay">
   <div class="modal">
     <div class="modal-head">
-      <div class="modal-title">Ваши данные</div>
+      <div class="modal-title">Подтверждение</div>
       <button class="btn-close" id="modalClose">×</button>
     </div>
 
@@ -351,12 +386,8 @@ body::after{
         <input type="text" class="form-input" id="nameInput" placeholder="Иван" required>
       </div>
       <div class="form-group">
-        <label>Телефон или @username</label>
-        <input type="text" class="form-input" id="contactInput" placeholder="+375... или @ivan" required>
-      </div>
-      <div class="form-group">
-        <label>Комментарий</label>
-        <input type="text" class="form-input" id="commentInput" placeholder="Ссылка на товар и т.д.">
+        <label>Комментарий (ссылка на товар)</label>
+        <input type="text" class="form-input" id="commentInput" placeholder="https://item.taobao.com/...">
       </div>
       <button type="submit" class="btn-submit" id="submitBtn">Подтвердить заказ</button>
     </form>
@@ -367,19 +398,17 @@ body::after{
 <div class="success" id="successScreen">
   <div class="success-icon">✓</div>
   <h2>Заказ принят!</h2>
-  <p>Мы получили ваш расчёт. Менеджер свяжется с вами в ближайшее время.</p>
+  <p>Мы получили ваш расчёт. Менеджер свяжется с вами в Telegram.</p>
   <button class="btn-back" id="successClose">Вернуться</button>
 </div>
 
 <script>
 // ==========================================
-// НОВЫЕ КОНСТАНТЫ (СНИЖЕННЫЕ ЦЕНЫ)
+// КОНСТАНТЫ
 // ==========================================
-const PRICE_PER_KG_USD = 4.3;   // Было 5.5
+const PRICE_PER_KG_USD = 4.3;
 const USD_TO_BYN = 3.27;
-const CNY_TO_BYN = 0.49;        // Было 0.55
-
-// ВАШ CLOUDFLARE WORKER
+const CNY_TO_BYN = 0.49;
 const WORKER_URL = 'https://sunchina.artemsuncev81.workers.dev';
 
 const tg = window.Telegram?.WebApp;
@@ -389,14 +418,24 @@ const haptic = (t='light') => { try { tg?.HapticFeedback?.impactOccurred(t) } ca
 const hapticSuccess = () => { try { tg?.HapticFeedback?.notificationOccurred('success') } catch(e){} };
 
 // ==========================================
-// ЛОГИКА КОМИССИИ (СНИЖЕННАЯ)
+// ССЫЛКИ НА КАНАЛЫ
+// ==========================================
+function openChannel(e, url) {
+  if (window.Telegram && window.Telegram.WebApp) {
+    e.preventDefault();
+    window.Telegram.WebApp.openTelegramLink(url);
+  }
+}
+
+// ==========================================
+// ЛОГИКА КОМИССИИ
 // ==========================================
 function getCommission(cny) {
   if (cny <= 0) return 0;
-  if (cny < 70) return 10;    // Было 12.5
-  if (cny < 150) return 20;   // Было 25
-  if (cny < 500) return 30;   // Было 40
-  return 50;                  // Было 75
+  if (cny < 70) return 10;
+  if (cny < 150) return 20;
+  if (cny < 500) return 30;
+  return 50;
 }
 
 function getCommissionTier(cny) {
@@ -432,7 +471,7 @@ function calculate() {
 }
 
 // ==========================================
-// БЫСТРЫЙ ВЫБОР (ЧИПСЫ)
+// БЫСТРЫЙ ВЫБОР
 // ==========================================
 document.querySelectorAll('#weightChips .chip').forEach(btn => {
   btn.addEventListener('click', () => {
@@ -452,15 +491,21 @@ document.querySelectorAll('#cnyChips .chip').forEach(btn => {
   });
 });
 
-// Ручной ввод сбрасывает активные чипсы
-document.getElementById('weightInput').addEventListener('input', (e) => {
+document.getElementById('weightInput').addEventListener('input', () => {
   document.querySelectorAll('#weightChips .chip').forEach(b => b.classList.remove('active'));
   calculate();
 });
-document.getElementById('cnyInput').addEventListener('input', (e) => {
+document.getElementById('cnyInput').addEventListener('input', () => {
   document.querySelectorAll('#cnyChips .chip').forEach(b => b.classList.remove('active'));
   calculate();
 });
+
+// ==========================================
+// АВТОЗАПОЛНЕНИЕ ИМЕНИ
+// ==========================================
+if (tg?.initDataUnsafe?.user?.first_name) {
+  document.getElementById('nameInput').value = tg.initDataUnsafe.user.first_name;
+}
 
 // ==========================================
 // МОДАЛКА
@@ -484,16 +529,19 @@ overlay.addEventListener('click', (e) => { if(e.target === overlay) overlay.clas
 document.getElementById('orderForm').addEventListener('submit', async (e) => {
   e.preventDefault();
   const name = document.getElementById('nameInput').value.trim();
-  const contact = document.getElementById('contactInput').value.trim();
   const comment = document.getElementById('commentInput').value.trim();
 
   const btn = document.getElementById('submitBtn');
   btn.disabled = true;
   btn.textContent = 'Отправка...';
 
+  const tgUser = tg?.initDataUnsafe?.user;
+  const tgUsername = tgUser?.username ? '@' + tgUser.username : (tgUser?.first_name || 'Гость');
+
   const orderData = {
-    user: tg?.initDataUnsafe?.user?.username ? '@' + tg.initDataUnsafe.user.username : 'без username',
-    name, contact, comment,
+    user: tgUsername, // Теперь контакт — это юзернейм в ТГ
+    name, 
+    comment: comment || '—',
     weight: currentCalc.weight,
     cny: currentCalc.cny,
     goods: currentCalc.goods.toFixed(2),
@@ -515,6 +563,8 @@ document.getElementById('orderForm').addEventListener('submit', async (e) => {
     hapticSuccess();
     overlay.classList.remove('open');
     document.getElementById('successScreen').classList.add('show');
+    startConfetti(); // Запускаем приколюху с конфетти
+
   } catch (err) {
     tg?.showPopup ? tg.showPopup({ title:'Ошибка', message:'Попробуйте позже', buttons:[{type:'ok', text:'ОК'}] }) : alert('Ошибка');
     btn.disabled = false;
@@ -531,9 +581,59 @@ document.getElementById('successClose').addEventListener('click', () => {
   document.getElementById('cnyInput').value = '';
   document.querySelectorAll('.chip').forEach(b => b.classList.remove('active'));
   calculate();
+  if (tg?.initDataUnsafe?.user?.first_name) {
+    document.getElementById('nameInput').value = tg.initDataUnsafe.user.first_name;
+  }
 });
 
 calculate();
+
+// ==========================================
+// КОНФЕТТИ (ПРИКОЛЮХА)
+// ==========================================
+function startConfetti() {
+  const canvas = document.getElementById('confetti-canvas');
+  canvas.style.display = 'block';
+  const ctx = canvas.getContext('2d');
+  canvas.width = window.innerWidth;
+  canvas.height = window.innerHeight;
+
+  const particles = [];
+  const colors = ['#A8FF35', '#00F0FF', '#ffffff'];
+  for (let i = 0; i < 100; i++) {
+    particles.push({
+      x: Math.random() * canvas.width,
+      y: Math.random() * canvas.height - canvas.height,
+      w: Math.random() * 8 + 4,
+      h: Math.random() * 8 + 4,
+      vx: Math.random() * 4 - 2,
+      vy: Math.random() * 5 + 3,
+      color: colors[Math.floor(Math.random() * colors.length)],
+      rot: Math.random() * 360,
+      rotV: Math.random() * 10 - 5
+    });
+  }
+
+  let startTime = Date.now();
+  function loop() {
+    if (Date.now() - startTime > 3000) {
+      canvas.style.display = 'none';
+      return;
+    }
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+    particles.forEach(p => {
+      p.x += p.vx; p.y += p.vy; p.rot += p.rotV;
+      ctx.save();
+      ctx.translate(p.x + p.w/2, p.y + p.h/2);
+      ctx.rotate(p.rot * Math.PI / 180);
+      ctx.fillStyle = p.color;
+      ctx.fillRect(-p.w/2, -p.h/2, p.w, p.h);
+      ctx.restore();
+    });
+    requestAnimationFrame(loop);
+  }
+  loop();
+}
 </script>
 </body>
 </html>
